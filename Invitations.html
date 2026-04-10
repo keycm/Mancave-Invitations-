@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You're Invited | Man Cave Gallery</title>
+    <style>
+
+        :root {
+            --env-color: #c4b594;
+            --env-dark: #a39574;
+            --bg-color: #e8e4da;
+            
+            /* ADJUST THESE TO MOVE THE IMAGE */
+            --move-x: 0px;    /* Positive = Right, Negative = Left */
+            --move-y: 80px; /* Adjusted to move UP for better visibility */
+            --img-scale: 1.8; /* Default scale for desktop */
+            
+            /* Responsive Envelope sizing variables */
+            --envelope-w: 300px;
+            --envelope-h: 200px;
+        }
+
+        /* --- RESPONSIVENESS LOGIC --- */
+        @media (max-width: 600px) {
+            :root {
+                --envelope-w: 250px; /* Smaller envelope for phones */
+                --envelope-h: 165px;
+                --move-y:40px;    /* Less movement on small screens */
+                --img-scale: 1.7;    /* Smaller scale so it stays on screen */
+            }
+        }
+
+        @media (max-width: 400px) {
+            :root {
+                --envelope-w: 200px;
+                --envelope-h: 135px;
+                --img-scale: 1.1;
+            }
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            font-family: sans-serif;
+            overflow: hidden;
+            background-color: #777;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .envelope {
+            position: relative;
+            width: var(--envelope-w);
+            height: var(--envelope-h);
+            background-color: var(--env-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 4;
+            /* Flap triangle calculated based on width */
+            border-top: calc(var(--envelope-w) * 0.36) solid var(--env-dark);
+            border-left: calc(var(--envelope-w) * 0.5) solid transparent;
+            border-right: calc(var(--envelope-w) * 0.5) solid transparent;
+            transform-origin: top;
+            transition: transform 1.2s ease-in-out;
+        }
+
+        .invitation {
+            position: absolute;
+            width: 80%; /* Relative to envelope width */
+            left: 10%;  /* Centered inside envelope */
+            bottom: 10px;
+            z-index: 2;
+            opacity: 0;
+            transform: translate(0, 0) scale(0.5);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transition-delay: 0.6s; 
+            pointer-events: none;
+        }
+
+        /* OPEN STATE */
+        .envelope-wrapper.open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .invitation {
+            opacity: 1;
+            z-index: 10;
+            /* Perfectly centered move */
+            transform: translate(var(--move-x), var(--move-y)) scale(var(--img-scale)); 
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        .hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="wrapper" onclick="openEnvelope()">
+        <div class="envelope"></div>
+        <img src="sd.png" class="invitation" alt="Invitation">
+        <div class="hint">Click to open invitation</div>
+    </div>
+
+    <script>
+        function openEnvelope() {
+            const wrapper = document.getElementById('wrapper');
+            if (!wrapper.classList.contains('open')) {
+                wrapper.classList.add('open');
+                setTimeout(startConfettiRain, 800);
+            } else {
+                wrapper.classList.remove('open');
+            }
+        }
+
+        function startConfettiRain() {
+            const colors = ['#d4af37', '#a39574', '#ffffff', '#4a4a4a', '#8b0000'];
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.backgroundColor = color;
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    const size = (Math.random() * 8 + 5) + 'px';
+                    confetti.style.width = size;
+                    confetti.style.height = size;
+                    const duration = Math.random() * 3 + 2;
+                    confetti.style.animation = `fall ${duration}s linear forwards`;
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), duration * 1000);
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>
